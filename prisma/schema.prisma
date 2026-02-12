@@ -1,0 +1,50 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model User {
+  id              String   @id @default(uuid())
+  username        String   @unique
+  passwordHash    String
+  referenceWeight Float?
+  createdAt       DateTime @default(now())
+  
+  sessions        Session[]
+  workoutLogs     WorkoutLog[]
+  weightLogs      WeightLog[]
+}
+
+model Session {
+  id        String   @id @default(uuid())
+  userId    String
+  expiresAt DateTime
+  
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model WorkoutLog {
+  id          String   @id @default(uuid())
+  userId      String
+  date        DateTime // Store as date only (midnight) or full datetime
+  workoutType String
+  completed   Boolean  @default(false)
+  
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  @@unique([userId, date]) // One workout per day policy
+}
+
+model WeightLog {
+  id        String   @id @default(uuid())
+  userId    String
+  date      DateTime
+  weight    Float
+  
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, date])
+}
